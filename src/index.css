@@ -1,0 +1,57 @@
+:root {
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-border: #e8e8e8;
+  --color-text: #0a0a0a;
+  --color-text-muted: #6b6b6b;
+  --color-positive: #0d7a4f;
+  --color-positive-soft: rgba(13, 122, 79, 0.12);
+  --color-negative: #c41e3a;
+  --color-negative-soft: rgba(196, 30, 58, 0.1);
+  --color-accent-blue: #2563eb;
+  --color-accent-blue-soft: rgba(37, 99, 235, 0.12);
+  --color-accent-amber: #b45309;
+  --color-accent-amber-soft: rgba(180, 83, 9, 0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 24px rgba(0, 0, 0, 0.06);
+  --font-display: 'Futura', 'Futura PT', 'Century Gothic', 'Jost', system-ui, sans-serif;
+  --font-body: 'Futura', 'Futura PT', 'Century Gothic', 'Jost', system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
