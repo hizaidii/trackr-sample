@@ -23,6 +23,7 @@ export type NewAssetInput = {
 type PortfolioContextValue = {
   assets: Asset[];
   addAsset: (input: NewAssetInput) => void;
+  updateAsset: (id: string, input: NewAssetInput) => void;
   removeAsset: (id: string) => void;
   totalValue: number;
   dayChangeWeighted: number;
@@ -46,6 +47,21 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       name: input.name.trim(),
     };
     setAssets((prev) => [...prev, next]);
+  }, []);
+
+  const updateAsset = useCallback((id: string, input: NewAssetInput) => {
+    setAssets((prev) =>
+      prev.map((a) =>
+        a.id === id
+          ? {
+              ...a,
+              ...input,
+              symbol: input.symbol.trim().toUpperCase(),
+              name: input.name.trim(),
+            }
+          : a
+      )
+    );
   }, []);
 
   const removeAsset = useCallback((id: string) => {
@@ -75,12 +91,21 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     () => ({
       assets,
       addAsset,
+      updateAsset,
       removeAsset,
       totalValue,
       dayChangeWeighted,
       totalReturnWeighted,
     }),
-    [assets, addAsset, removeAsset, totalValue, dayChangeWeighted, totalReturnWeighted]
+    [
+      assets,
+      addAsset,
+      updateAsset,
+      removeAsset,
+      totalValue,
+      dayChangeWeighted,
+      totalReturnWeighted,
+    ]
   );
 
   return (

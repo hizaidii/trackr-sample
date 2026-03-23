@@ -1,8 +1,63 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { usePortfolio, type NewAssetInput } from '@/context/PortfolioContext';
 import { formatCurrency, formatPct } from '@/lib/aggregates';
-import type { AssetType } from '@/types';
+import type { Asset, AssetType } from '@/types';
 import './Assets.css';
+
+function IconPencil() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={18}
+      height={18}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+    </svg>
+  );
+}
+
+function IconTrash() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width={18}
+      height={18}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <polyline points="3 6 5 6 21 6" />
+      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      <line x1="10" y1="11" x2="10" y2="17" />
+      <line x1="14" y1="11" x2="14" y2="17" />
+    </svg>
+  );
+}
+
+function assetToForm(a: Asset): NewAssetInput {
+  return {
+    symbol: a.symbol,
+    name: a.name,
+    type: a.type,
+    sector: a.sector,
+    region: a.region,
+    marketValue: a.marketValue,
+    dayChangePct: a.dayChangePct,
+    totalReturnPct: a.totalReturnPct,
+  };
+}
 
 const emptyForm: NewAssetInput = {
   symbol: '',
@@ -16,8 +71,9 @@ const emptyForm: NewAssetInput = {
 };
 
 export function Assets() {
-  const { assets, addAsset, removeAsset } = usePortfolio();
+  const { assets, addAsset, updateAsset, removeAsset } = usePortfolio();
   const [open, setOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<NewAssetInput>(emptyForm);
 
   const sorted = useMemo(
@@ -25,14 +81,35 @@ export function Assets() {
     [assets]
   );
 
+  function closeModal() {
+    setOpen(false);
+    setEditingId(null);
+    setForm(emptyForm);
+  }
+
+  function openAdd() {
+    setEditingId(null);
+    setForm(emptyForm);
+    setOpen(true);
+  }
+
+  function openEdit(a: Asset) {
+    setEditingId(a.id);
+    setForm(assetToForm(a));
+    setOpen(true);
+  }
+
   function submit(e: FormEvent) {
     e.preventDefault();
     if (!form.symbol.trim() || !form.name.trim() || form.marketValue <= 0) {
       return;
     }
-    addAsset(form);
-    setForm(emptyForm);
-    setOpen(false);
+    if (editingId) {
+      updateAsset(editingId, form);
+    } else {
+      addAsset(form);
+    }
+    closeModal();
   }
 
   function update<K extends keyof NewAssetInput>(key: K, value: NewAssetInput[K]) {
@@ -49,11 +126,7 @@ export function Assets() {
             dashboard update.
           </p>
         </div>
-        <button
-          type="button"
-          className="btn btn--primary"
-          onClick={() => setOpen(true)}
-        >
+        <button type="button" className="btn btn--primary" onClick={openAdd}>
           Add asset
         </button>
       </div>
@@ -122,14 +195,24 @@ export function Assets() {
                     {formatPct(a.totalReturnPct)}
                   </td>
                   <td className="data-table__actions">
-                    <button
-                      type="button"
-                      className="btn btn--ghost"
-                      onClick={() => removeAsset(a.id)}
-                      aria-label={`Remove ${a.symbol}`}
-                    >
-                      Remove
-                    </button>
+                    <div className="data-table__action-group">
+                      <button
+                        type="button"
+                        className="icon-btn icon-btn--edit"
+                        onClick={() => openEdit(a)}
+                        aria-label={`Edit ${a.symbol}`}
+                      >
+                        <IconPencil />
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-btn icon-btn--delete"
+                        onClick={() => removeAsset(a.id)}
+                        aria-label={`Delete ${a.symbol}`}
+                      >
+                        <IconTrash />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))
@@ -142,23 +225,23 @@ export function Assets() {
         <div
           className="modal-backdrop"
           role="presentation"
-          onClick={() => setOpen(false)}
+          onClick={closeModal}
         >
           <div
             className="modal"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="add-asset-title"
+            aria-labelledby="asset-modal-title"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="modal__head">
-              <h2 id="add-asset-title" className="modal__title">
-                Add asset
+              <h2 id="asset-modal-title" className="modal__title">
+                {editingId ? 'Edit asset' : 'Add asset'}
               </h2>
               <button
                 type="button"
                 className="modal__close"
-                onClick={() => setOpen(false)}
+                onClick={closeModal}
                 aria-label="Close"
               >
                 ×
@@ -259,7 +342,7 @@ export function Assets() {
                 <button
                   type="button"
                   className="btn btn--ghost"
-                  onClick={() => setOpen(false)}
+                  onClick={closeModal}
                 >
                   Cancel
                 </button>

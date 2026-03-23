@@ -108,6 +108,52 @@
   white-space: nowrap;
 }
 
+.data-table__action-group {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.icon-btn:focus-visible {
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 2px;
+}
+
+.icon-btn--edit {
+  color: var(--color-accent-blue);
+}
+
+.icon-btn--edit:hover {
+  background: var(--color-accent-blue-soft);
+}
+
+.icon-btn--delete {
+  color: var(--color-negative);
+}
+
+.icon-btn--delete:hover {
+  background: var(--color-negative-soft);
+}
+
+.icon-btn--delete:focus-visible {
+  outline-color: var(--color-negative);
+}
+
 .num {
   text-align: right;
   font-variant-numeric: tabular-nums;

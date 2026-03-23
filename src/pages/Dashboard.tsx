@@ -37,16 +37,26 @@ function StatCard({
   value,
   sub,
   subPositive,
+  valueSentiment,
 }: {
   label: string;
   value: string;
   sub?: string;
   subPositive?: boolean | null;
+  valueSentiment?: boolean | null;
 }) {
+  const valueClass =
+    'stat-card__value' +
+    (valueSentiment === true
+      ? ' stat-card__value--up'
+      : valueSentiment === false
+        ? ' stat-card__value--down'
+        : '');
+
   return (
     <div className="stat-card">
       <p className="stat-card__label">{label}</p>
-      <p className="stat-card__value">{value}</p>
+      <p className={valueClass}>{value}</p>
       {sub != null && (
         <p
           className={
@@ -93,6 +103,11 @@ export function Dashboard() {
   const topSector = bySector[0];
   const sectorCount = bySector.filter((s) => s.pct >= 0.5).length;
 
+  const todaySentiment =
+    dayChangeWeighted > 0 ? true : dayChangeWeighted < 0 ? false : null;
+  const totalReturnSentiment =
+    totalReturnWeighted > 0 ? true : totalReturnWeighted < 0 ? false : null;
+
   return (
     <div className="dashboard">
       <div className="dashboard__hero">
@@ -109,25 +124,15 @@ export function Dashboard() {
           label="Today"
           value={formatPct(dayChangeWeighted)}
           sub="Weighted by position size"
-          subPositive={
-            dayChangeWeighted > 0
-              ? true
-              : dayChangeWeighted < 0
-                ? false
-                : null
-          }
+          valueSentiment={todaySentiment}
+          subPositive={todaySentiment}
         />
         <StatCard
           label="Total return"
           value={formatPct(totalReturnWeighted)}
           sub="Blended across holdings"
-          subPositive={
-            totalReturnWeighted > 0
-              ? true
-              : totalReturnWeighted < 0
-                ? false
-                : null
-          }
+          valueSentiment={totalReturnSentiment}
+          subPositive={totalReturnSentiment}
         />
       </div>
 

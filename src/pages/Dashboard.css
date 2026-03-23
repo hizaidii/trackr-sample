@@ -57,6 +57,14 @@
   color: var(--color-text);
 }
 
+.stat-card__value--up {
+  color: var(--color-positive);
+}
+
+.stat-card__value--down {
+  color: var(--color-negative);
+}
+
 .stat-card__sub {
   margin: 0.35rem 0 0;
   font-size: 0.8rem;
